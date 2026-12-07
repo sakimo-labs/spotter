@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPOTTER: Steering Policies Out of Trouble Through Error Recovery</title>
+  <meta name="description" content="Just 47 minutes of autonomously generated SPOTTER trajectories cut policy failures 4.6×">
+  <meta property="og:title" content="SPOTTER: Steering Policies Out of Trouble Through Error Recovery">
+  <meta property="og:description" content="Just 47 minutes of autonomously generated SPOTTER trajectories cut policy failures 4.6×">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sakimo-labs.github.io/spotter/">
+  <meta property="og:image" content="https://sakimo-labs.github.io/spotter/og.png">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="SPOTTER: a policy fails under failure pressure, SPOTTER recovers, and training on those recoveries raises success on held-out failure states">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C1215'/%3E%3Cpath d='M5 16h9c3 0 4-6 8-6h5M14 16c3 0 4 6 8 6h5' fill='none' stroke='%2325AE96' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#abstract">Skip to abstract</a>
+
+  <header class="nav" id="site-nav">
+    <a class="nav-mark" href="#top" aria-label="SPOTTER, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h11c3 0 4-6 8-6h7M14 16c3 0 4 6 8 6h7"/></svg>
+      <span>SPOTTER</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#trajectories">Trajectories</a>
+      <a href="#setup">Setup</a>
+      <a href="#results">Results</a>
+      <a href="#breakdown-by-task">Breakdown by task</a>
+      <a href="#transfer">Transfer</a>
+      <a href="#future-work">Future work</a>
+      <a href="#cite">Cite</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title" class="wordmark">SPOTTER</h1>
+      <p class="expansion"><b>S</b>teering <b>P</b>olicies <b>O</b>ut of <b>T</b>rouble <b>T</b>hrough <b>E</b>rror <b>R</b>ecovery</p>
+      <p class="paper-title">Just 47&nbsp;minutes of autonomously generated SPOTTER trajectories cut policy failures 4.6×</p>
+      <ul class="authors" aria-label="Authors">
+        <li>Batchema Sombié</li>
+        <li>Dhruv Mehrottra</li>
+      </ul>
+      <p class="affiliation">Sakimo Labs</p>
+      <div class="actions">
+        <div class="actions-group">
+          <a class="button primary" href="#results">View results</a>
+          <a class="button" href="mailto:batchema@sas.upenn.edu">Contact</a>
+        </div>
+        <span class="actions-sep" aria-hidden="true"></span>
+        <div class="actions-group">
+          <span class="button soon" aria-disabled="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5h4.8l2.7 2.7v8.3h-7.5zM9 2.5v3h3M6.2 8.2h3.6M6.2 10.7h3.6"/></svg>
+            <span>Paper <span class="soon-note">(Coming soon)</span></span>
+          </span>
+          <span class="button soon" aria-disabled="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4.2" rx="4.5" ry="1.7"/><path d="M3.5 4.2v7.6c0 .94 2.01 1.7 4.5 1.7s4.5-.76 4.5-1.7V4.2M3.5 8c0 .94 2.01 1.7 4.5 1.7s4.5-.76 4.5-1.7"/></svg>
+            <span>Data <span class="soon-note">(Coming soon)</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <figure class="story" id="story">
+      <div class="story-stage" id="story-stage" aria-hidden="true">
+        <p class="story-task" id="story-task"></p>
+        <div class="story-episode">
+          <div class="scene">
+            <svg viewBox="0 0 460 226">
+              <defs>
+                <pattern id="story-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="1.4" height="6" fill="#c9d3d7"/>
+                </pattern>
+                <g id="story-bowl-shape">
+                  <path d="M-22 0 A22 18 0 0 0 22 0 Z" stroke-width="1.5"/>
+                  <path d="M-25 0 H25 M-9 20 H9" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+                <path id="story-gripper-shape" d="M0 -17 V-56 M-29 -3 V-17 H29 V-3 M-29 -3 L-24 5 M29 -3 L24 5"/>
+              </defs>
+              <rect class="table" x="8" y="216" width="444" height="4" rx="2"/>
+              <path class="plate" d="M354 208 Q358 215 368 215 H432 Q442 215 446 208"/>
+              <rect class="pressure" id="story-pressure" x="148" y="50" width="58" height="84" rx="12"/>
+              <path class="track base" id="story-carry" d="M72 94 H190" pathLength="1" data-show="carry"/>
+              <path class="track base" id="story-stall" d="M190 94 H224 C240 94 248 62 268 62 H292" pathLength="1" data-show="pressure"/>
+              <path class="track recovery" id="story-reach" d="M224 94 C246 94 256 140 256 194" pathLength="1" data-show="spotter"/>
+              <path class="track recovery" id="story-place" d="M256 194 C256 138 278 126 312 126 H340 C378 126 400 146 400 192" pathLength="1" data-show="spotter"/>
+              <use href="#story-bowl-shape" class="bowl ghost" transform="translate(256 194)" data-show="lift"/>
+              <use href="#story-bowl-shape" class="bowl" id="story-bowl" transform="translate(400 192)"/>
+              <use href="#story-gripper-shape" class="gripper base" id="story-gripper-base" transform="translate(292 62)" data-show="carry"/>
+              <use href="#story-gripper-shape" class="gripper recovery" id="story-gripper-spotter" transform="translate(400 192)" data-show="spotter"/>
+              <g transform="translate(446 160)">
+                <g class="badge pop" data-show="placed">
+                  <circle r="11"/>
+                  <path d="M-5 0 L-1.5 3.5 L5 -3.5"/>
+                </g>
+              </g>
+            </svg>
+            <span class="scene-label end base" style="--x: 36; --y: 94" data-show="carry">π0.5</span>
+            <span class="scene-label end" style="--x: 142; --y: 152">Failure pressure</span>
+            <span class="scene-label start" style="--x: 330; --y: 62" data-show="stall">Fails to recover</span>
+            <span class="scene-label recovery" style="--x: 320; --y: 106" data-show="spotter">SPOTTER</span>
+          </div>
+          <div class="segments story-clip kept" id="story-clip">
+            <i class="policy"></i><i class="failure"></i><i class="spotter"></i>
+          </div>
+        </div>
+        <div class="story-link" data-show="keep">
+          <svg viewBox="0 0 48 14" aria-hidden="true"><path d="M2 7 H42"/><path d="M36 2 L43 7 L36 12"/></svg>
+          <span>Retain</span>
+        </div>
+        <div class="story-data">
+          <p class="story-heading" data-show="keep">Training data</p>
+          <div class="story-stack" data-show="keep">
+            <p>LIBERO demos</p>
+            <i style="width: 92%"></i><i style="width: 74%"></i><i style="width: 100%"></i><i style="width: 81%"></i>
+          </div>
+          <div class="story-stack recovery">
+            <p data-show="keep">Recovery clips</p>
+            <i style="width: 70%" id="story-kept" data-show="keep"></i><i style="width: 88%" data-show="clips"></i><i style="width: 62%" data-show="clips"></i><i style="width: 79%" data-show="clips"></i>
+          </div>
+        </div>
+        <div class="story-link" data-show="train">
+          <svg viewBox="0 0 48 14" aria-hidden="true"><path d="M2 7 H42"/><path d="M36 2 L43 7 L36 12"/></svg>
+          <span>Fine-tune</span>
+        </div>
+        <div class="story-result">
+          <p class="story-heading" data-show="train">Success on held-out failure states</p>
+          <div class="story-bar base" data-show="train"><span>Base π0.5</span><b></b><i></i></div>
+          <div class="story-bar success" data-show="control"><span>Control</span><b></b><i></i></div>
+          <div class="story-bar recovery" data-show="count"><span>Recovery</span><b></b><i></i></div>
+        </div>
+      </div>
+      <figcaption>
+        <p class="story-caption" id="story-caption"></p>
+        <div class="story-aside">
+          <ul class="legend" aria-label="Legend">
+            <li><span class="swatch policy"></span>π0.5 rollout</li>
+            <li><span class="swatch failure"></span>Failure</li>
+            <li><span class="swatch recovery"></span>SPOTTER recovery</li>
+          </ul>
+          <button type="button" class="button story-toggle" id="story-toggle" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon-stop" d="M4.5 4.5h7v7h-7z"/><path class="icon-play" d="M5 3.5v9l7-4.5z"/></svg>
+            <span>Stop</span>
+          </button>
+        </div>
+      </figcaption>
+    </figure>
+
+    <section class="section band" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="prose">
+        <p>Because imitation-learned manipulation policies are trained almost exclusively on successful demonstrations, they rarely learn to recover once execution enters a failure state. SPOTTER generates corrective trajectories autonomously in simulation, without human teleoperation. Applied to π0.5 on LIBERO manipulation tasks, SPOTTER subjects the policy to realistic failure pressures, identifies states where π0.5 fails to recover, and records recoveries from those states. Continuing from π0.5's released LIBERO checkpoint (<em>Base</em>), we fine-tune <em>Recovery</em> on standard four-suite LIBERO demonstrations combined with 470 LIBERO-Spatial recovery trajectories. They total 47 minutes of unique robot motion and are upsampled to balance the training mixture. To isolate the contribution of recovery behavior from additional fine-tuning and simulated data alone, we train <em>Control</em> identically on those demonstrations with an equal frame budget of failure-free SPOTTER trajectories.</p>
+        <p>We evaluate all three models across 19,935 paired trials each, using identical initial scenes and policy noise seeds. <em>Recovery</em> outperforms both baselines across all four recovery evaluations, so each gain below is reported against the stronger baseline. On held-out states where <em>Base</em> failed to recover, <em>Recovery</em> achieves 83.4% success versus 33.6% for <em>Control</em> (+49.8 percentage points); <em>Base</em> succeeds on 11.9% of trials, low by construction. In full episodes under failure pressure, <em>Recovery</em> reduces the failure rate by 4.6× relative to <em>Base</em>, increasing episode success from 79.1% to 95.4% (+16.3 points). In episodes evaluated under a mid-carry object slip, a failure mechanism absent from training, <em>Recovery</em> reaches 82.2% success compared to 70.4% for <em>Base</em> (+11.8 points).</p>
+        <p>On LIBERO-Recover, an external benchmark of failure states from an independent policy across all four suites, <em>Recovery</em> achieves 63.4% success versus 59.3% for <em>Control</em> (+4.1 points). It leads both baselines in every suite, including the three suites for which no recovery trajectories were collected. Every gain and per-suite lead above has a 95% paired bootstrap confidence interval excluding zero, except the margin over <em>Control</em> on LIBERO-Goal (+2.0 points, lower bound 0.0). On standard LIBERO without failure pressure, all three models are statistically indistinguishable overall (97.0% for <em>Recovery</em> and <em>Control</em>, 96.6% for <em>Base</em>), showing no measurable overall degradation from SPOTTER. All evaluations are conducted in simulation with a single training run per fine-tuned model, so reported confidence intervals capture test-scene sampling variance rather than variance across training runs.</p>
+      </div>
+    </section>
+
+    <section class="section" id="trajectories" aria-labelledby="trajectories-title">
+      <div class="section-head">
+        <div>
+          <h2 id="trajectories-title">SPOTTER-generated trajectories</h2>
+          <p class="lede">Representative examples from the 470 recovery trajectories (47 minutes of unique motion at 20 Hz) that SPOTTER generated across the ten LIBERO-Spatial tasks to train <em>Recovery</em>. Each video begins at a failure state where <em>Base</em> failed to recover and shows only the SPOTTER recovery segment through task completion, matching the data used in fine-tuning.</p>
+        </div>
+        <div class="scroll-buttons">
+          <button type="button" class="button gallery-toggle" id="gallery-toggle" data-state="playing">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon-pause" d="M5 3.5v9M11 3.5v9"/><path class="icon-play" d="M5 3.5v9l7-4.5z"/></svg>
+            <span>Pause</span>
+          </button>
+          <button type="button" class="round" data-scroll="-1" aria-label="Previous trajectories">←</button>
+          <button type="button" class="round" data-scroll="1" aria-label="Next trajectories">→</button>
+        </div>
+      </div>
+      <ol class="gallery" id="gallery"></ol>
+    </section>
+
+    <section class="section band" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Experimental setup</h2>
+      <div class="models">
+        <div class="models-text">
+          <h3 class="subhead">Models and training</h3>
+          <p><em>Base</em> is the released <code>pi05_libero</code> checkpoint. <em>Recovery</em> and <em>Control</em> continue fine-tuning identically from <em>Base</em>, combining standard four-suite LIBERO demonstrations with SPOTTER trajectories upsampled to balance the training mixture. <em>Recovery</em> uses 470 unique SPOTTER-generated recovery trajectories from LIBERO-Spatial (56,252 frames, or 47 minutes at 20 Hz), while <em>Control</em> uses an equal frame budget of failure-free SPOTTER trajectories.</p>
+          <p>We fine-tuned <em>Control</em> and <em>Recovery</em> on four H100 GPUs, saving a checkpoint every 1,000 steps; each fine-tuning run completed in under eight hours. For evaluation, we selected the shared checkpoint (step 7,000) with the highest average recovery rate across <em>Control</em> and <em>Recovery</em>, and froze it across all tests. Selection was performed on a separate development set of failure states unused in either training or evaluation.</p>
+          <div class="recipe">
+            <div>
+              <p class="recipe-model"><em>Recovery</em> training mix</p>
+              <ul class="recipe-tags">
+                <li><span class="dot-key demos"></span>Standard LIBERO demos</li>
+                <li><span class="dot-key recovery"></span>Simulated recovery clips</li>
+              </ul>
+            </div>
+            <div>
+              <p class="recipe-model"><em>Control</em> training mix</p>
+              <ul class="recipe-tags">
+                <li><span class="dot-key demos"></span>Standard LIBERO demos</li>
+                <li><span class="dot-key success"></span>Failure-free SPOTTER clips</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <figure class="sweep" id="sweep">
+          <figcaption>Development-set recovery rate across evaluated checkpoints from step 2,000 onward. <em>Recovery</em>'s margin over <em>Control</em> emerges early and persists across every step. All nine checkpoints were evaluated rather than the five originally specified; the original grid would have selected step 9,999, where <em>Recovery</em>'s development-set margin over <em>Control</em> is larger.</figcaption>
+          <div class="sweep-plot" id="sweep-plot"></div>
+          <details class="table-view" open>
+            <summary>View checkpoint table</summary>
+            <div class="table-scroll"><table id="sweep-table"></table></div>
+          </details>
+        </figure>
+      </div>
+      <h3 class="subhead">Evaluation suite</h3>
+      <div class="suite-wrap">
+        <table class="suite-table">
+          <thead>
+            <tr>
+              <th scope="col">Evaluation</th>
+              <th scope="col" class="scope">LIBERO suite</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="num">Trials / model</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">LIBERO + π0.5's own failures</th>
+              <td class="scope"><span class="scope-tag">Spatial</span></td>
+              <td>Frozen failure states on held-out layouts where <em>Base</em> failed to recover, testing direct in-distribution recovery.</td>
+              <td class="num">3,676<span class="sub">919 states × 4</span></td>
+            </tr>
+            <tr>
+              <th scope="row">LIBERO + failure pressure</th>
+              <td class="scope"><span class="scope-tag">Spatial</span></td>
+              <td>Full episodes under training-distribution failure pressure, testing end-to-end resilience across entire rollouts.</td>
+              <td class="num">3,000<span class="sub">300 / task</span></td>
+            </tr>
+            <tr>
+              <th scope="row">LIBERO + unseen failure pressure</th>
+              <td class="scope"><span class="scope-tag">Spatial</span></td>
+              <td>Full episodes evaluated under mid-carry bowl slips, a physical failure mechanism absent from training, though dropped-bowl states can also arise in training.</td>
+              <td class="num">1,000<span class="sub">100 / task</span></td>
+            </tr>
+            <tr>
+              <th scope="row">LIBERO-Recover</th>
+              <td class="scope"><span class="scope-tag broad">All 4 suites</span></td>
+              <td>External benchmark of failure states from an independent policy, mostly on tasks absent from recovery training.</td>
+              <td class="num">10,259<span class="sub">2,633 scenes</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Standard LIBERO</th>
+              <td class="scope"><span class="scope-tag broad">All 4 suites</span></td>
+              <td>Undisturbed episodes with no failure pressure, verifying that nominal performance holds across suites.</td>
+              <td class="num">2,000<span class="sub">500 / suite</span></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">Total paired trials per model</th>
+              <td class="num">19,935</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <h3 class="subhead">Evaluation protocol</h3>
+      <table class="protocol-table">
+        <tbody>
+          <tr class="protocol-group"><td colspan="2">Design</td></tr>
+          <tr><th scope="row">Held-out layouts</th><td>Training trajectories, checkpoint-selection development scenes, and internal evaluations use disjoint scene layouts with no shared initial states. Standard LIBERO uses the benchmark's 50 fixed initial layouts per task.</td></tr>
+          <tr><th scope="row">Paired rollouts</th><td>Across 19,935 trials per model, <em>Base</em>, <em>Control</em>, and <em>Recovery</em> start from identical initial scenes under matched policy noise seeds, reducing variance in pairwise comparisons.</td></tr>
+          <tr><th scope="row">Episode horizon</th><td>Policies act at 20 Hz under openpi's standard per-suite step limits (220 on Spatial, 280 on Object, 300 on Goal, and 520 on LIBERO-10; 520 on LIBERO-Recover), with no extra time granted for recovery.</td></tr>
+          <tr class="protocol-group"><td colspan="2">Scoring</td></tr>
+          <tr><th scope="row">Intention-to-treat</th><td>Every scheduled trial counts toward the reported success rate, including full-episode evaluations regardless of whether failure pressure triggered; no trials are filtered or dropped post hoc.</td></tr>
+          <tr><th scope="row">95% confidence intervals</th><td>Intervals use 10,000 paired bootstrap resamples, stratified over test scenes on internal evaluations and clustered by source rollout within each suite on LIBERO-Recover.</td></tr>
+          <tr><th scope="row">Pre-specified criteria</th><td>Pass thresholds were locked internally before evaluation: at least +3.0 percentage points over <em>Control</em> on LIBERO + π0.5's own failures (locked before training), a lower CI bound above −2.0 points on Standard LIBERO, and a positive CI for <em>Recovery</em> minus <em>Control</em> on LIBERO + unseen failure pressure. Other evaluations had no formal pass thresholds.</td></tr>
+          <tr class="protocol-group"><td colspan="2">Validation</td></tr>
+          <tr><th scope="row">Baseline verification</th><td>In our evaluation harness, <em>Base</em> reaches 96.55% across all four Standard LIBERO suites, reproducing its published 96.85% average within 0.30 percentage points and verifying simulator parity.</td></tr>
+          <tr><th scope="row">External harness</th><td>LIBERO-Recover runs on a December 3, 2026 snapshot in our own harness. We fixed an off-by-one state-indexing bug and stale initial observations in the reference evaluator, so raw scores are not directly comparable to prior reports.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <p class="lede"><em>Recovery</em> outperforms both the base π0.5 model (<em>Base</em>) and the matched failure-free fine-tune (<em>Control</em>) across all four recovery evaluations. It reaches 83.4% on LIBERO + π0.5's own failures (<strong>+49.8</strong> percentage points over <em>Control</em>) and reduces the failure rate by <strong>4.6×</strong> in full episodes under failure pressure. Gains extend to unseen mid-carry slip episodes (82.2%, <strong>+11.8</strong> points over <em>Base</em>) and LIBERO-Recover (63.4%, <strong>+4.1</strong> points over <em>Control</em>), while Standard LIBERO performance holds (97.0% vs. 97.0% <em>Control</em>, 96.6% <em>Base</em>). <em>Base</em>'s 11.9% on π0.5's own failures reflects state selection; margins over <em>Base</em> cannot separate the effect of recovery trajectories from additional demonstration fine-tuning.</p>
+      <div class="chart">
+        <div class="chart-head">
+          <ul class="legend" aria-label="Models">
+            <li><span class="swatch base"></span>Base π0.5</li>
+            <li><span class="swatch success"></span>Control</li>
+            <li><span class="swatch recovery"></span>Recovery</li>
+          </ul>
+        </div>
+        <div class="chart-grid" id="results-grid">
+          <div class="chart-axis-title" data-column="rates">Success rate (95% CI)</div>
+          <div class="chart-axis-title" data-column="gains">Recovery’s lead over each model (points)</div>
+        </div>
+        <details class="table-view">
+          <summary>View data table</summary>
+          <div class="table-scroll"><table id="results-table"></table></div>
+        </details>
+      </div>
+      <p class="note"><em>Control</em> executes more slowly than <em>Base</em> and <em>Recovery</em>: even on undisturbed LIBERO-Spatial episodes, it takes a median of 121 policy steps to finish versus 104 for both <em>Base</em> and <em>Recovery</em>, leaving less of the 220-step limit and contributing to its lower scores on whole-episode failure tests (where <em>Base</em> is the stronger baseline). On Standard LIBERO (Spatial), <em>Recovery</em>'s largest single-task dip occurs when the bowl starts on the ramekin (92.0% vs. 100.0% for <em>Base</em>).</p>
+    </section>
+
+    <section class="section band" id="breakdown-by-task" aria-labelledby="breakdown-by-task-title">
+      <h2 id="breakdown-by-task-title">Breakdown by task</h2>
+      <p class="lede">Per-task breakdown across all ten LIBERO-Spatial tasks, labeled by the bowl's initial position.</p>
+      <div class="chart">
+        <div class="chart-head">
+          <ul class="legend" aria-label="Models">
+            <li><span class="dot-key base"></span>Base π0.5</li>
+            <li><span class="dot-key success"></span>Control</li>
+            <li><span class="dot-key recovery"></span>Recovery</li>
+          </ul>
+        </div>
+        <div class="dot-grid" id="tasks-grid"></div>
+        <details class="table-view">
+          <summary>View per-task tables</summary>
+          <div id="tasks-tables"></div>
+        </details>
+      </div>
+      <p class="note">On LIBERO + unseen failure pressure, <em>Control</em>'s 98.0% score when the bowl starts on the wooden cabinet does not reflect recovery: on that task, its trajectory rarely triggered the mid-carry slip (8 of 100 episodes), and every episode is scored under our intention-to-treat protocol.</p>
+    </section>
+
+    <section class="section" id="transfer" aria-labelledby="transfer-title">
+      <h2 id="transfer-title">Transfer</h2>
+      <p class="lede">Per-suite breakdown on LIBERO-Recover, testing transfer to unfamiliar failure modes mostly on tasks absent from our recovery trajectories. <em>Recovery</em> leads both baselines in every suite, with the largest margin on Spatial (+11.7 points over <em>Control</em>, +6.7 over <em>Base</em>) and positive gains across all three suites without recovery trajectories. Outside Spatial, those gains are driven by pick-and-place tasks, whereas articulated and insertion-like tasks show no recovery-specific advantage over <em>Control</em>. On Goal, <em>Recovery</em>'s +2.0-point margin over <em>Control</em> reaches 0.0 at the lower bound of the 95% confidence interval.</p>
+      <div class="chart">
+        <div class="chart-head">
+          <ul class="legend" aria-label="Models">
+            <li><span class="swatch base"></span>Base π0.5</li>
+            <li><span class="swatch success"></span>Control</li>
+            <li><span class="swatch recovery"></span>Recovery</li>
+          </ul>
+        </div>
+        <div class="chart-grid" id="suites-grid">
+          <div class="chart-axis-title" data-column="rates">Success rate (95% CI)</div>
+          <div class="chart-axis-title" data-column="gains">Recovery’s lead over each model (points)</div>
+        </div>
+        <details class="table-view">
+          <summary>View data table</summary>
+          <div class="table-scroll"><table id="suites-table"></table></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section band" id="future-work" aria-labelledby="future-work-title">
+      <h2 id="future-work-title">Future work</h2>
+      <ul class="ruled future">
+        <li><strong>Physical hardware.</strong> An upcoming publication will evaluate SPOTTER's sim-to-real transfer on physical robot hardware, extending the single-arm simulation results reported here.</li>
+        <li><strong>Broader skills and benchmarks.</strong> Extending SPOTTER beyond bowl-to-plate pick-and-place to articulated, pushing, and insertion manipulation, unprompted execution failures, and environments outside LIBERO will map recovery generalization across task families.</li>
+        <li><strong>Scale and human benchmarks.</strong> These results use 47 minutes of recovery trajectories at a single training-mixture ratio. Sweeping trajectory volume and mixture ratios, alongside a direct comparison with human-teleoperated recovery demonstrations, will chart how gains scale and compare autonomous recoveries against human data.</li>
+        <li><strong>Attribution and replication.</strong> Building on the single training run per fine-tuned model reported here, adding a demonstrations-only fine-tune and repeated runs of <em>Recovery</em> and <em>Control</em> will isolate recovery-specific gains from extra demonstration training and quantify run-to-run variance.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="cite" aria-labelledby="cite-title">
+      <h2 id="cite-title">Cite</h2>
+      <div class="bibtex">
+        <pre id="bibtex">@techreport{sombie2026spotter,
+  title       = {{SPOTTER}: Steering Policies Out of Trouble Through Error Recovery},
+  author      = {Sombi{\'e}, Batchema and Mehrottra, Dhruv},
+  institution = {Sakimo Labs},
+  year        = {2026},
+  month       = dec,
+  url         = {https://sakimo-labs.github.io/spotter/}
+}</pre>
+        <button type="button" class="button" id="copy-bibtex">Copy BibTeX</button>
+      </div>
+    </section>
+
+    <section class="section closing" aria-labelledby="closing-title">
+      <div class="closing-rule" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M3 16h11c3 0 4-6 8-6h7M14 16c3 0 4 6 8 6h7"/></svg>
+      </div>
+      <h2 id="closing-title">Bring SPOTTER to your robot.</h2>
+      <p>We're taking on a small number of pilot partners.</p>
+      <a class="button primary" href="mailto:batchema@sas.upenn.edu?subject=SPOTTER%20pilot">Contact us</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Sakimo Labs, 2026</p>
+    <div class="footer-links">
+      <a href="#cite">Cite</a>
+      <span aria-hidden="true">·</span>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <h3 id="viewer-title"></h3>
+      <button type="button" class="round" id="viewer-close" aria-label="Close">✕</button>
+    </div>
+    <video id="viewer-video" controls muted loop playsinline></video>
+    <div class="viewer-track" id="viewer-track"></div>
+    <p class="viewer-meta" id="viewer-meta"></p>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+</body>
+</html>
